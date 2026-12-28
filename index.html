@@ -1321,7 +1321,7 @@ const find=id=>{if(id.startsWith('song:')){const s=S.songs.find(x=>x.id==id.slic
    or "a" + its Apple Music id | picture address. If a picture has moved, Spotify's oEmbed service is asked for the new one. */
 const SP={},PIX={},AP={},LIVE=!window.claude,SU=new Map(),STALE=new Set(),spUrl=id=>'https://open.spotify.com/'+(id[0]=='~'?'artist/':'album/')+SP[id];
 {const L=$('artl').textContent.trim().split('\n'),seen=new Set();let n=0;for(const g of BASE)for(const l of g)for(const a of l)if(!seen.has(a.id)){seen.add(a.id);const x=L[n++]||'';if(x[0]=='s'){SP[a.id]=x.slice(1,23);PIX[a.id]=x.slice(23)}else if(x[0]=='a'){const[k,p]=x.slice(1).split('|');if(+k)AP[a.id]=+k;if(p)PIX[a.id]='/'+p}}}
-const pixUrl=(id,px)=>{const p=PIX[id];return!p||STALE.has(id)?null:p[0]=='/'?'https://is1-ssl.mzstatic.com/image/thumb'+p+(px>400?'600x600':'300x300')+'bb.webp':'https://i.scdn.co/image/ab67616d0000'+(px>400?'b273':'1e02')+p};
+const pixUrl=(id,px)=>{const p=PIX[id];return!p||STALE.has(id)?null:p[0]=='/'?'https://is1-ssl.mzstatic.com/image/thumb'+p+'/'+(px>400?'600x600':'300x300')+'bb.webp':'https://i.scdn.co/image/ab67616d0000'+(px>400?'b273':'1e02')+p};
 const ask=id=>{if(!SU.has(id))SU.set(id,fetch('https://open.spotify.com/oembed?url='+encodeURIComponent(spUrl(id))).then(r=>r.json()).then(o=>/^https:/.test(o.thumbnail_url)?o.thumbnail_url:null).catch(()=>null));return SU.get(id)};
 const realArt=async(id,px)=>BAD.has(id)?null:pixUrl(id,px)||(SP[id]?ask(id):extArt(id,px));
 let arts;const artist=async k=>{arts??=fetch('artists.json').then(r=>r.ok?r.json():{}).catch(()=>({}));const s=(await arts)[k];if(!/^[A-Za-z0-9]{22}$/.test(s))return null;SP['~'+k]=s;return ask('~'+k)};
