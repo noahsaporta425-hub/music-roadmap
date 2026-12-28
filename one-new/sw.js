@@ -13,6 +13,6 @@ self.addEventListener('fetch', (e) => {
       return r;
     }));
   if (u.origin !== location.origin || !u.pathname.startsWith(new URL('./', location).pathname)) return;
-  if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).then((r) => { if (r.ok) caches.open(APP).then((c) => c.put('./', r.clone())); return r.clone(); }).catch(() => caches.match('./')));
+  if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).then((r) => { if (r.ok && u.pathname === new URL('./', location).pathname) caches.open(APP).then((c) => c.put('./', r.clone())); return r.clone(); }).catch(() => caches.match('./')));
   e.respondWith(caches.match(e.request, { ignoreSearch: false }).then((r) => r || fetch(e.request)));
 });
