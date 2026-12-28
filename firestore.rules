@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'YOUR_GMAIL_HERE';
+    }
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // Each person's saved albums, rankings and points. Private to them.
+    match /users/{uid} {
+      allow get, delete: if mine(uid);
+      allow create, update: if mine(uid)
+        && request.resource.data.keys().hasOnly(['s', 'at'])
+        && request.resource.data.s is string
+        && request.resource.data.s.size() < 900000
+        && request.resource.data.at is number;
+      match /img/{kind} {
+        allow get, delete: if mine(uid);
+        allow create, update: if mine(uid)
+          && kind in ['pf', 'bn']
+          && request.resource.data.keys().hasOnly(['id', 'u'])
+          && request.resource.data.id is string
+          && request.resource.data.u is string
+          && request.resource.data.u.size() < 900000;
+      }
+    }
+    // Albums people suggest. Only the owner sees everyone's.
+    match /sug/{uid} {
+      allow get, delete: if mine(uid) || owner();
+      allow list: if owner();
+      allow create, update: if (mine(uid) || owner())
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 100;
+    }
+    // Approved albums that everyone sees.
+    match /pub/roadmap {
+      allow get: if true;
+      allow create, update: if owner();
+    }
+    // Only the owner can look here, which is how the site knows who that is.
+    match /admin/me {
+      allow get: if owner();
+    }
+  }
+}
