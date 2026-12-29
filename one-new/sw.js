@@ -1,5 +1,5 @@
 // Keeps First Spin working offline. App files refresh in the background; covers are kept once seen.
-const APP = 'one-new-app-120b112e', ART = 'one-new-art', FILES = ["./", "app.js?v=120b112e", "manifest.webmanifest", "icon-192.png", "icon.svg", "sg-400.woff2", "sg-500.woff2", "sg-600.woff2", "sg-700.woff2", "sg-800.woff2"], MAX = 500;
+const APP = 'one-new-app-41ec7a71', ART = 'one-new-art', FILES = ["./", "app.js?v=41ec7a71", "manifest.webmanifest", "icon-192.png", "icon.svg", "sg-400.woff2", "sg-500.woff2", "sg-600.woff2", "sg-700.woff2", "sg-800.woff2"], MAX = 500;
 self.addEventListener('install', (e) => e.waitUntil(caches.open(APP).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('one-new-app-') && n !== APP).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
